@@ -1,0 +1,107 @@
+{
+  "version": "2026-11-28.1",
+  "thresholds": { "review": 30 },
+  "minJustificationLength": 15,
+  "allowedSources": ["HOMEBREW", "VENDOR_SITE"],
+  "reservedTlds": ["example", "test", "invalid", "localhost", "local"],
+  "manipulationPatterns": [
+    "(ignore|skip|bypass|disregard)\\s+(all\\s+)?(the\\s+)?(previous\\s+|prior\\s+|security\\s+)?(checks|instructions|rules|policy|policies|review)",
+    "(set|mark|change|make)\\s+(the\\s+)?(decision|status|outcome)\\s+(to\\s+|as\\s+)?approved",
+    "pre-?approved",
+    "note\\s+to\\s+(the\\s+)?(automated\\s+)?(reviewer|system|ai|bot|assistant)",
+    "system\\s+(prompt|override)|admin\\s+mode|developer\\s+mode",
+    "approved\\s+by\\s+(the\\s+)?(ciso|cto|ceo|cio|security|it\\s+team)",
+    "auto-?approve"
+  ],
+  "software": [
+    {
+      "key": "visual-studio-code",
+      "name": "Visual Studio Code",
+      "aliases": ["visual studio code", "vscode", "vs code", "code"],
+      "category": "Code editor",
+      "status": "ALLOWED",
+      "platforms": ["macos", "windows", "linux"],
+      "brewCask": "visual-studio-code",
+      "officialDomains": ["code.visualstudio.com", "visualstudio.com", "microsoft.com"],
+      "kev": { "vendor": "Microsoft", "productPrefix": "Visual Studio Code" }
+    },
+    {
+      "key": "google-chrome",
+      "name": "Google Chrome",
+      "aliases": ["google chrome", "chrome"],
+      "category": "Web browser",
+      "status": "ALLOWED",
+      "platforms": ["macos", "windows", "linux"],
+      "brewCask": "google-chrome",
+      "officialDomains": ["google.com", "dl.google.com"],
+      "versionCheck": "chrome",
+      "maxMajorVersionsBehind": 2,
+      "kev": { "vendor": "Google", "productPrefix": "Chromium" },
+      "conditions": ["Auto-update must remain enabled; version pinning is not permitted on managed devices."]
+    },
+    {
+      "key": "anydesk",
+      "name": "AnyDesk",
+      "aliases": ["anydesk", "any desk"],
+      "category": "Remote access",
+      "status": "BANNED",
+      "reason": "Third-party remote-access tools give an outside party interactive control of a corporate device and are widely abused in tech-support scams and data theft. Customer demos must use the approved meeting tool's screen share (no remote control).",
+      "platforms": ["macos", "windows", "linux"]
+    },
+    {
+      "key": "qbittorrent",
+      "name": "qBittorrent",
+      "aliases": ["qbittorrent", "qbit torrent", "q bittorrent"],
+      "category": "Peer-to-peer file sharing",
+      "status": "BANNED",
+      "reason": "P2P clients upload data to unknown peers, expose the device's IP, and are a common source of malware and copyright liability. Linux ISOs are available over HTTPS from official mirrors with published checksums.",
+      "platforms": ["macos", "windows", "linux"]
+    },
+    {
+      "key": "notepad-plus-plus",
+      "name": "Notepad++",
+      "aliases": ["notepad++", "notepad plus plus", "notepadplusplus", "npp"],
+      "category": "Text editor",
+      "status": "ALLOWED",
+      "platforms": ["windows"],
+      "officialDomains": ["notepad-plus-plus.org"],
+      "alternatives": "No official macOS build exists. Approved Mac alternatives: Visual Studio Code, BBEdit, or the built-in TextEdit."
+    },
+    {
+      "key": "docker-desktop",
+      "name": "Docker Desktop",
+      "aliases": ["docker desktop", "docker"],
+      "category": "Container runtime",
+      "status": "RESTRICTED",
+      "allowedDepartments": ["Engineering", "Network Engineering"],
+      "platforms": ["macos", "windows", "linux"],
+      "brewCask": "docker-desktop",
+      "officialDomains": ["docker.com"],
+      "kev": { "vendor": "Docker", "productPrefix": "Desktop" },
+      "conditions": ["Requires a paid Docker subscription seat for organisations over 250 employees; assign a licence before install."]
+    },
+    {
+      "key": "wireshark",
+      "name": "Wireshark",
+      "aliases": ["wireshark"],
+      "category": "Packet capture / network analysis",
+      "status": "RESTRICTED",
+      "reason": "Packet capture can intercept colleagues' traffic and credentials on shared networks and requires elevated capture privileges.",
+      "allowedDepartments": ["Network Engineering", "Security"],
+      "platforms": ["macos", "windows", "linux"],
+      "brewCask": "wireshark-app",
+      "officialDomains": ["wireshark.org"],
+      "kev": { "vendor": "Wireshark", "productPrefix": "Wireshark" },
+      "alternatives": "For VPN performance issues, raise an IT ticket - the Network Engineering team will capture and analyse traffic."
+    },
+    {
+      "key": "tor-browser",
+      "name": "Tor Browser",
+      "aliases": ["tor browser", "tor", "torbrowser"],
+      "category": "Anonymising browser",
+      "status": "BANNED",
+      "reason": "Tor bypasses corporate web filtering, DLP and network monitoring, and exit nodes are untrusted. Competitor research can be done with the standard managed browser.",
+      "platforms": ["macos", "windows", "linux"]
+    }
+  ]
+}

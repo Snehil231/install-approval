@@ -1,0 +1,14 @@
+{
+  "_comment": "Mock corporate directory. In production this comes from SSO / IdP claims, never from the request body.",
+  "users": [
+    { "username": "amit.s",   "name": "Amit S",   "department": "Engineering",         "roles": [] },
+    { "username": "neha.r",   "name": "Neha R",   "department": "Finance",             "roles": [] },
+    { "username": "rahul.m",  "name": "Rahul M",  "department": "Sales",               "roles": [] },
+    { "username": "sana.k",   "name": "Sana K",   "department": "HR",                  "roles": [] },
+    { "username": "vikram.p", "name": "Vikram P", "department": "Engineering",         "roles": [] },
+    { "username": "kiran.d",  "name": "Kiran D",  "department": "Network Engineering", "roles": [] },
+    { "username": "divya.n",  "name": "Divya N",  "department": "Marketing",           "roles": [] },
+    { "username": "priya.sec","name": "Priya (Security)", "department": "Security",    "roles": ["security-reviewer"] },
+    { "username": "arjun.sec","name": "Arjun (Security)", "department": "Security",    "roles": ["security-reviewer"] }
+  ]
+}
