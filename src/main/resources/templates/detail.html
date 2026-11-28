@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Request detail</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><h1>Software Install Approval Assistant</h1>
+  <nav><a href="/">Dashboard</a><a href="/audit">Audit trail</a><a th:href="|/api/requests/${r.id}|">JSON</a></nav></header>
+<main>
+  <div th:if="${error}" class="flash err" th:text="${error}"></div>
+  <div th:if="${ok}" class="flash ok" th:text="${ok}"></div>
+
+  <div class="card">
+    <h2 style="margin-top:0"><span th:text="|#${r.id} ${r.softwareName}|"></span>
+      <span class="badge" th:classappend="${r.finalDecision}" th:text="${r.finalDecision}"></span></h2>
+    <p th:text="${r.summary}"></p>
+    <div class="kv">
+      <div>Requester</div><div th:text="|${r.requesterName} (${r.requesterUsername}) - ${r.department}|"></div>
+      <div>Software as typed</div><div th:text="${r.softwareInput}"></div>
+      <div>Source</div><div><span th:text="${r.source}"></span> <span class="evidence" th:text="${r.sourceUrl}"></span></div>
+      <div>Version requested</div><div th:text="${r.requestedVersion}"></div>
+      <div>Risk score</div><div><b th:text="${r.riskScore}"></b> / 100 (sum of finding points, capped)</div>
+      <div>Automatic decision</div><div><span class="badge" th:classappend="${r.autoDecision}" th:text="${r.autoDecision}"></span></div>
+      <div>Policy version</div><div th:text="${r.policyVersion}"></div>
+      <div>Last assessed</div><div th:text="${r.lastAssessedAt}"></div>
+      <div th:if="${r.overridden}">Human override</div>
+      <div th:if="${r.overridden}" th:text="|${r.overriddenBy} at ${r.overriddenAt}: ${r.overrideReason}|"></div>
+    </div>
+    <h4>Justification <span class="muted small">(requester-supplied, untrusted - shown for context, never used to approve)</span></h4>
+    <div class="untrusted" th:text="${r.justification}"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Findings &amp; evidence</h3>
+    <table>
+      <thead><tr><th>Severity</th><th>Check</th><th>Effect</th><th>Pts</th><th>Finding</th><th>Evidence / source</th></tr></thead>
+      <tbody><tr th:each="f : ${r.findings}">
+        <td><span class="sev" th:classappend="${f.severity}" th:text="${f.severity}"></span></td>
+        <td class="small" th:text="${f.code}"></td>
+        <td th:class="|eff-${f.effect}|" th:text="${f.effect}"></td>
+        <td th:text="${f.points}"></td>
+        <td th:text="${f.message}"></td>
+        <td class="evidence" th:text="${f.evidence}"></td>
+      </tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Human reviewer override</h3>
+    <form method="post" th:action="|/requests/${r.id}/override|">
+      <div class="grid">
+        <div><label>Reviewer (security-reviewer role)</label>
+          <select name="reviewer"><option th:each="u : ${reviewers}" th:value="${u.username}" th:text="${u.name}"></option></select></div>
+        <div><label>New decision</label>
+          <select name="decision"><option th:each="d : ${decisions}" th:value="${d}" th:text="${d}"></option></select></div>
+        <div style="grid-column:1/3"><label>Reason (required, min 10 chars, recorded in audit trail)</label><textarea name="reason" required minlength="10"></textarea></div>
+      </div>
+      <p><button type="submit">Record override</button></p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Audit trail for this request</h3>
+    <table><thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+      <tbody><tr th:each="a : ${audit}"><td class="small" th:text="${a.timestamp}"></td><td th:text="${a.actor}"></td>
+        <td><b th:text="${a.action}"></b></td><td class="small" th:text="${a.details}"></td></tr></tbody></table>
+  </div>
+</main>
+</body></html>

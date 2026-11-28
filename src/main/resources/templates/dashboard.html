@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Install Approval Dashboard</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><h1>Software Install Approval Assistant</h1>
+  <nav><a href="/">Dashboard</a><a href="/audit">Audit trail</a><a href="/api/requests">JSON</a></nav></header>
+<main>
+  <div th:if="${error}" class="flash err" th:text="${error}"></div>
+  <div th:if="${ok}" class="flash ok" th:text="${ok}"></div>
+
+  <div class="stats">
+    <div class="stat"><b th:text="${requests.size()}">0</b><span>Total requests</span></div>
+    <div class="stat"><b style="color:var(--ok)" th:text="${approved}">0</b><span>Approved</span></div>
+    <div class="stat"><b style="color:var(--bad)" th:text="${rejected}">0</b><span>Rejected</span></div>
+    <div class="stat"><b style="color:var(--rev)" th:text="${review}">0</b><span>Needs human review</span></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">All requests</h3>
+      <form method="post" action="/recheck"><button class="ghost" type="submit">Re-check approved tools against latest threat data</button></form>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Requester</th><th>Software</th><th>Source / version</th><th>Risk</th><th>Decision</th><th>Main reason</th></tr></thead>
+      <tbody>
+      <tr class="click" th:each="r : ${requests}" th:onclick="|location.href='/requests/${r.id}'|">
+        <td th:text="${r.id}"></td>
+        <td><span th:text="${r.requesterName}"></span><br><span class="muted small" th:text="${r.department}"></span></td>
+        <td th:text="${r.softwareName}"></td>
+        <td><span th:text="${r.source}"></span><br><span class="muted small" th:text="${r.requestedVersion}"></span></td>
+        <td><span class="score" th:text="${r.riskScore}"></span>
+          <span class="bar"><i th:style="|width:${r.riskScore}%;background:${r.riskScore >= 60 ? '#d92d20' : (r.riskScore >= 30 ? '#f79009' : '#12b76a')}|"></i></span></td>
+        <td><span class="badge" th:classappend="${r.finalDecision}" th:text="${r.finalDecision}"></span>
+          <div th:if="${r.overridden}" class="small muted" th:text="|overridden by ${r.overriddenBy}|"></div></td>
+        <td class="small" th:text="${#strings.abbreviate(r.summary, 150)}"></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Submit a new install request</h3>
+    <p class="muted small">Requester identity and department come from the corporate directory (SSO in production), not from anything typed below.
+      Policy version <b th:text="${policyVersion}"></b>.</p>
+    <form method="post" action="/requests" th:object="${form}">
+      <div class="grid">
+        <div><label>Requester (logged-in user)</label>
+          <select name="requester"><option th:each="u : ${users}" th:value="${u.username}" th:text="|${u.name} (${u.department})|"></option></select></div>
+        <div><label>Software name</label><input name="software" maxlength="100" required placeholder="e.g. Visual Studio Code"></div>
+        <div><label>Install source</label>
+          <select name="source"><option th:each="s : ${sources}" th:value="${s}" th:text="${s}"></option></select></div>
+        <div><label>Version</label><input name="version" value="latest" maxlength="30"></div>
+        <div style="grid-column:1/3"><label>Download URL (required for VENDOR_SITE)</label><input name="sourceUrl" maxlength="300" placeholder="https://..."></div>
+        <div style="grid-column:1/3"><label>Business justification</label><textarea name="justification" maxlength="1000"></textarea></div>
+      </div>
+      <p><button type="submit">Assess request</button></p>
+    </form>
+  </div>
+</main>
+</body></html>
